@@ -12,7 +12,7 @@ https://raw.githubusercontent.com/sounfury/sounfury-Clash_rules/main/routing-lit
 
 开启 `subClashRemoteDNS` 可一并下发 `dns` 和 `sniffer`，需要 3x-ui v3.11.0 或以上版本。
 
-- `PROXY` 复用面板默认组名，按 `🗄️|` 前缀筛选自建节点。第一项固定为各账号共用的 SF Vless，支持手动选择 `DIRECT`。更改默认节点的入站备注时，请同步修改 `proxies` 和 `filter`，否则面板会因节点名无法匹配而拒绝合并规则。
+- `PROXY` 复用面板默认组名，按 `🗄️|` 前缀筛选自建节点。为每个账号保留至少一个带此前缀的节点。3x-ui 用虚拟节点预校验远程规则，组内不能写死实际节点名。
 - 局域网、国内流量和自定义直连例外走 `DIRECT`，广告走 `REJECT`。Google Play、AI、自定义代理列表和未匹配流量走 `PROXY`。
 - 策略组筛选只决定可选节点。要停止拉取某个外部订阅，请在面板对应账号中移除该来源。
 

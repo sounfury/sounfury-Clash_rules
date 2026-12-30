@@ -41,12 +41,9 @@ sniffer:
 proxy-groups:
   - name: PROXY
     type: select
-    # 先列出默认入口，避免 DIRECT 排在动态节点之前。
-    proxies:
-      - 🗄️|🇺🇸 美国 Phoenix SF Vless
-      - DIRECT
     include-all: true
-    filter: '^🗄️?\|(?!.* SF Vless$)'
+    filter: '^🗄️?\|'
+    empty-fallback: REJECT
 
 rule-providers:
   ad_clash:
