@@ -1,0 +1,195 @@
+# 使用 3x-ui 内置的 PROXY 组名，避免额外生成包含全部节点的策略组。
+# DNS 沿用原来的国内上游，监听地址由客户端管理。
+dns:
+  enable: true
+  ipv6: true
+  use-hosts: true
+  prefer-h3: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - '*'
+    - +.lan
+    - +.local
+    - time.*.com
+    - ntp.*.com
+    - +.market.xiaomi.com
+  default-nameserver:
+    - https://223.5.5.5/dns-query
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  sniff:
+    TLS:
+      ports:
+        - '443'
+        - '8443'
+    HTTP:
+      ports:
+        - '80'
+        - 8080-8880
+      override-destination: true
+    QUIC:
+      ports:
+        - '443'
+        - '8443'
+
+proxy-groups:
+  - name: PROXY
+    type: select
+    # 先列出默认入口，避免 DIRECT 排在动态节点之前。
+    proxies:
+      - 🗄️|🇺🇸 美国 Phoenix SF Vless
+      - DIRECT
+    include-all: true
+    filter: '^🗄️?\|(?!.* SF Vless$)'
+
+rule-providers:
+  ad_clash:
+    type: http
+    behavior: domain
+    format: yaml
+    url: https://anti-ad.net/clash.yaml
+    path: ./ruleset/sounfury/ad_clash.yaml
+    interval: 86400
+  ad_mihomo_lite:
+    type: http
+    behavior: domain
+    format: yaml
+    url: https://raw.githubusercontent.com/217heidai/adblockfilters/main/rules/adblockmihomolite.yaml
+    path: ./ruleset/sounfury/ad_mihomo_lite.yaml
+    interval: 86400
+  ad_reject:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/PosvdM/Clash-rules/main/list/reject.list
+    path: ./ruleset/sounfury/ad_reject.list
+    interval: 86400
+  proxy_google_play:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/sounfury/sounfury-Clash_rules/main/rule/google-play.list
+    path: ./ruleset/sounfury/proxy_google_play.list
+    interval: 86400
+  direct_direct:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/sounfury/sounfury-Clash_rules/main/rule/direct.list
+    path: ./ruleset/sounfury/direct_direct.list
+    interval: 86400
+  ai_ai:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/sounfury/sounfury-Clash_rules/main/rule/ai.list
+    path: ./ruleset/sounfury/ai_ai.list
+    interval: 86400
+  proxy_proxy:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/sounfury/sounfury-Clash_rules/main/rule/proxy.list
+    path: ./ruleset/sounfury/proxy_proxy.list
+    interval: 86400
+  direct_ChinaDomain:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaDomain.list
+    path: ./ruleset/sounfury/direct_ChinaDomain.list
+    interval: 86400
+  direct_ChinaCompanyIp:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaCompanyIp.list
+    path: ./ruleset/sounfury/direct_ChinaCompanyIp.list
+    interval: 86400
+  direct_apple_cdn:
+    type: http
+    behavior: domain
+    format: text
+    url: https://ruleset.skk.moe/Clash/domainset/apple_cdn.txt
+    path: ./ruleset/sounfury/direct_apple_cdn.list
+    interval: 86400
+  direct_apple_cn:
+    type: http
+    behavior: classical
+    format: text
+    url: https://ruleset.skk.moe/Clash/non_ip/apple_cn.txt
+    path: ./ruleset/sounfury/direct_apple_cn.list
+    interval: 86400
+  direct_apple_services:
+    type: http
+    behavior: classical
+    format: text
+    url: https://ruleset.skk.moe/Clash/non_ip/apple_services.txt
+    path: ./ruleset/sounfury/direct_apple_services.list
+    interval: 86400
+  direct_UnBan:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/UnBan.list
+    path: ./ruleset/sounfury/direct_UnBan.list
+    interval: 86400
+  direct_Microsoft:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Microsoft.list
+    path: ./ruleset/sounfury/direct_Microsoft.list
+    interval: 86400
+
+rules:
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,localhost,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
+  - IP-CIDR6,::1/128,DIRECT,no-resolve
+  - IP-CIDR6,fc00::/7,DIRECT,no-resolve
+  - IP-CIDR6,fe80::/10,DIRECT,no-resolve
+  - RULE-SET,ad_clash,REJECT
+  - RULE-SET,ad_mihomo_lite,REJECT
+  - RULE-SET,ad_reject,REJECT
+  - RULE-SET,proxy_google_play,PROXY
+  - RULE-SET,direct_direct,DIRECT
+  - RULE-SET,ai_ai,PROXY
+  - RULE-SET,proxy_proxy,PROXY
+  - RULE-SET,direct_ChinaDomain,DIRECT
+  - RULE-SET,direct_ChinaCompanyIp,DIRECT,no-resolve
+  # ACL4SSR Download.list 中 Mihomo 支持的下载器和域名规则。
+  - PROCESS-NAME,aria2c.exe,DIRECT
+  - PROCESS-NAME,fdm.exe,DIRECT
+  - PROCESS-NAME,Folx.exe,DIRECT
+  - PROCESS-NAME,NetTransport.exe,DIRECT
+  - PROCESS-NAME,Thunder.exe,DIRECT
+  - PROCESS-NAME,Transmission.exe,DIRECT
+  - PROCESS-NAME,uTorrent.exe,DIRECT
+  - PROCESS-NAME,WebTorrent.exe,DIRECT
+  - PROCESS-NAME,WebTorrent Helper.exe,DIRECT
+  - PROCESS-NAME,qbittorrent.exe,DIRECT
+  - DOMAIN-SUFFIX,smtp,DIRECT
+  - DOMAIN-KEYWORD,aria2,DIRECT
+  - PROCESS-NAME,DownloadService.exe,DIRECT
+  - PROCESS-NAME,Weiyun.exe,DIRECT
+  - PROCESS-NAME,baidunetdisk.exe,DIRECT
+  - RULE-SET,direct_apple_cdn,DIRECT
+  - RULE-SET,direct_apple_cn,DIRECT
+  - RULE-SET,direct_apple_services,DIRECT
+  - RULE-SET,direct_UnBan,DIRECT
+  - RULE-SET,direct_Microsoft,DIRECT
+  - GEOSITE,cn,DIRECT
+  - GEOIP,CN,DIRECT,no-resolve
+  - MATCH,PROXY
